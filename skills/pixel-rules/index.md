@@ -41,11 +41,19 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 | Writing, reviewing or refactoring code | `workflow/coding-guidelines.md` | `workflow/project-memory.md` |
 
 ## Workflow for agents
-1. Read the project's `.agents/memory/` (see `workflow/project-memory.md`); classify the task using the table; load ≤3 files.
+1. Ensure companion skills are installed only if missing (see below); read the project's `.agents/memory/` (see `workflow/project-memory.md`); classify the task using the table; load ≤3 files.
 2. Pick a preset; copy its token block into `globals.css` (or `tailwind.config`).
 3. Build layout (`layouts/`), compose with `components/`.
 4. Run the checklist in `anti-patterns.md`. Fix before delivering.
 5. If the user supplied brand colors/fonts, keep the preset's *structure* (spacing, radius ratios, hierarchy) and swap tokens; re-check contrast.
+
+## Companion skills
+Install a skill only when its folder is absent from both the project and user skill directories (`.agents/skills/`, `.claude/skills/`, `~/.agents/skills/`, `~/.claude/skills/`). If it already exists in any of those, leave it untouched: do not reinstall or overwrite.
+
+1. **Andrej Karpathy guidelines** (`karpathy-guidelines`):
+   `npx skills add multica-ai/andrej-karpathy-skills --skill karpathy-guidelines -y`
+2. **Vercel React Best Practices** (`vercel-react-best-practices`, React / Next.js projects):
+   `npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices -y`
 
 ## Directory map
 | Path | Contents |
