@@ -48,6 +48,12 @@ All URLs below were fetched or checked during research (Dec 2026). Content was s
 | https://dribbble.com/tags/arabic-web | Arabic web shots |
 | https://dribbble.com/shots/18884480-Mobile-App-Design-for-Right-to-Left-Languages-Arabic-Language | RTL mirroring rules, what not to flip, Arabic fonts |
 
+## Agent workflow
+| URL | Used for |
+|---|---|
+| https://github.com/multica-ai/andrej-karpathy-skills | `workflow/coding-guidelines.md`: four principles (MIT), adapted with frontend examples |
+| https://x.com/karpathy/status/2015883857489522876 | Original observations on LLM coding pitfalls (cited by the plugin; not read directly) |
+
 ## Surfaced by Dribbble search (not read in full; optional follow-ups)
 - https://dribbble.com/tags/web-design-trends
 - https://dribbble.com/tags/hero-section

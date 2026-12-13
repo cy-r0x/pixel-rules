@@ -38,6 +38,7 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 | Blog post / article / docs page | `layouts/articles-and-prose.md` · `foundations/typography.md` · `aesthetics/editorial-minimal.md` | `components/cards-and-containers.md` |
 | Multilingual / RTL / locale formatting | `foundations/internationalization.md` · `foundations/typography.md` | `foundations/spacing-and-grid.md` |
 | Starting work in a project / structural change | `workflow/project-memory.md` | — |
+| Writing, reviewing or refactoring code | `workflow/coding-guidelines.md` | `workflow/project-memory.md` |
 
 ## Workflow for agents
 1. Read the project's `.agents/memory/` (see `workflow/project-memory.md`); classify the task using the table; load ≤3 files.
@@ -53,7 +54,7 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 | `aesthetics/` | `clean-saas` · `dark-dev-tool` · `editorial-minimal` · `bold-startup` · `ecommerce-luxury` · `bento-product` |
 | `layouts/` | `hero-sections` · `navigation-and-footers` · `landing-page-flow` · `dashboards-and-apps` · `pricing-and-conversion` · `auth-and-onboarding` · `settings-and-profile` · `articles-and-prose` |
 | `components/` | `buttons-and-actions` · `cards-and-containers` · `forms-and-inputs` · `tables-and-data` · `overlays-and-feedback` |
-| `workflow/` | `project-memory` |
+| `workflow/` | `project-memory` · `coding-guidelines` |
 | `anti-patterns.md` | Generic-AI-UI mistakes and exact fixes |
 | `sources.md` | Verified Dribbble and reference URLs |
 
