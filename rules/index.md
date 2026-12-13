@@ -57,6 +57,7 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 | `workflow/` | `project-memory` · `coding-guidelines` |
 | `anti-patterns.md` | Generic-AI-UI mistakes and exact fixes |
 | `sources.md` | Verified Dribbble and reference URLs |
+| `SKILL.md` | Skill manifest for `npx skills add` |
 
 ## Conventions
 - Tailwind classes are in `inline code`; CSS variables in fenced blocks. Hex values are WCAG-checked where a ratio is stated.

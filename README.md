@@ -92,6 +92,16 @@ npx pixel-rules
 
 Both run the same installer in the current working directory. Other files under `.agents/` are left alone, except in React and Next.js projects (see below).
 
+### As an agent skill
+
+pixel-rules is also a skill for Vercel's [`skills` CLI](https://github.com/vercel-labs/skills), which installs into the skill folder of each agent it finds (Claude Code, Cursor, Codex, Copilot and others):
+
+```bash
+npx skills add cy-r0x/pixel-rules
+```
+
+Add `-g` to install it for your user instead of one project. As a skill, the agent loads pixel-rules on its own when a task involves UI, so you don't need to edit your agent instructions. This route installs only pixel-rules; the Vercel React skills below come only with the `npx github:cy-r0x/pixel-rules` installer.
+
 ### React and Next.js projects
 
 If the `package.json` in the current directory depends on `next` or `react`, the installer also adds four agent skills from Vercel ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT):
@@ -128,7 +138,7 @@ Re-runs are non-destructive. Files that already match are left untouched, missin
 A normal install prints how many files were written, the target path, and a reminder to point your agent at the index:
 
 ```text
-Installed 30 files into .agents/pixel-rules.
+Installed 31 files into .agents/pixel-rules.
 
 Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 ```
@@ -138,6 +148,7 @@ Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 ```text
 .agents/pixel-rules/
 ├── index.md
+├── SKILL.md
 ├── anti-patterns.md
 ├── sources.md
 ├── foundations/
