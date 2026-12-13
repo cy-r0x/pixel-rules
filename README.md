@@ -15,6 +15,7 @@ Start at `index.md`. It has the always-on rules, a routing table ("if you are bu
 | `aesthetics/` | One visual preset per file (SaaS, dev tool, editorial, startup, commerce, bento) |
 | `layouts/` | Heroes, navigation, landing flow, dashboards, pricing |
 | `components/` | Buttons, cards, forms, tables, overlays |
+| `workflow/` | Agent process: keeping `.agents/memory/` current across sessions |
 | `anti-patterns.md` | Final review: generic AI-UI mistakes and the fix for each |
 | `sources.md` | Dribbble and reference links behind the presets |
 
@@ -62,7 +63,7 @@ Re-runs are non-destructive. Files that already match are left untouched, missin
 A normal install prints how many files were written, the target path, and a reminder to point your agent at the index:
 
 ```text
-Installed 24 files into .agents/pixel-rules.
+Installed 25 files into .agents/pixel-rules.
 
 Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 ```
@@ -93,12 +94,14 @@ Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 │   ├── landing-page-flow.md
 │   ├── dashboards-and-apps.md
 │   └── pricing-and-conversion.md
-└── components/
-    ├── buttons-and-actions.md
-    ├── cards-and-containers.md
-    ├── forms-and-inputs.md
-    ├── tables-and-data.md
-    └── overlays-and-feedback.md
+├── components/
+│   ├── buttons-and-actions.md
+│   ├── cards-and-containers.md
+│   ├── forms-and-inputs.md
+│   ├── tables-and-data.md
+│   └── overlays-and-feedback.md
+└── workflow/
+    └── project-memory.md
 ```
 
 ## Tell an agent to use it

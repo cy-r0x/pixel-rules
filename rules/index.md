@@ -30,9 +30,10 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 | Dark mode / theming | `foundations/color-systems.md` · `foundations/elevation-and-borders.md` | `aesthetics/dark-dev-tool.md` |
 | Polish / review pass | `anti-patterns.md` · `foundations/motion-and-polish.md` | — |
 | Glass / blur effects | `foundations/elevation-and-borders.md` | `anti-patterns.md` |
+| Starting work in a project / structural change | `workflow/project-memory.md` | — |
 
 ## Workflow for agents
-1. Classify the task using the table; load ≤3 files.
+1. Read the project's `.agents/memory/` (see `workflow/project-memory.md`); classify the task using the table; load ≤3 files.
 2. Pick a preset; copy its token block into `globals.css` (or `tailwind.config`).
 3. Build layout (`layouts/`), compose with `components/`.
 4. Run the checklist in `anti-patterns.md`. Fix before delivering.
@@ -45,6 +46,7 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 | `aesthetics/` | `clean-saas` · `dark-dev-tool` · `editorial-minimal` · `bold-startup` · `ecommerce-luxury` · `bento-product` |
 | `layouts/` | `hero-sections` · `navigation-and-footers` · `landing-page-flow` · `dashboards-and-apps` · `pricing-and-conversion` |
 | `components/` | `buttons-and-actions` · `cards-and-containers` · `forms-and-inputs` · `tables-and-data` · `overlays-and-feedback` |
+| `workflow/` | `project-memory` |
 | `anti-patterns.md` | Generic-AI-UI mistakes and exact fixes |
 | `sources.md` | Verified Dribbble and reference URLs |
 

@@ -37,6 +37,7 @@ const EXPECTED_RULES = [
   'layouts/navigation-and-footers.md',
   'layouts/pricing-and-conversion.md',
   'sources.md',
+  'workflow/project-memory.md',
 ].sort((a, b) => a.localeCompare(b, 'en'));
 
 function run(args, cwd) {
@@ -93,7 +94,7 @@ describe('pixel-rules cli', () => {
     assert.ok(text.startsWith('#!/usr/bin/env node\n'));
   });
 
-  test('rules directory is the intact 24-file knowledge base', async () => {
+  test('rules directory is the intact 25-file knowledge base', async () => {
     const files = await walkFiles(rulesDir);
     assert.deepEqual(files, EXPECTED_RULES);
     for (const rel of files) {
@@ -125,7 +126,7 @@ describe('pixel-rules cli', () => {
     assert.equal(res.stdout.trim(), `pixel-rules ${pkg.version}`);
   });
 
-  test('--list prints the 24 bundled rule files', async () => {
+  test('--list prints the 25 bundled rule files', async () => {
     const res = run(['--list'], repoRoot);
     assertOk(res);
     const listed = res.stdout.trim().split('\n');
@@ -148,7 +149,7 @@ describe('pixel-rules cli', () => {
     }
   });
 
-  test('default install copies all 24 files and leaves the rest of .agents alone', async () => {
+  test('default install copies all 25 files and leaves the rest of .agents alone', async () => {
     const cwd = await tempCwd();
     try {
       const siblingDir = path.join(cwd, '.agents', 'other');
@@ -161,7 +162,7 @@ describe('pixel-rules cli', () => {
 
       const res = run([], cwd);
       assertOk(res);
-      assert.match(res.stdout, /Installed 24 files into \.agents\/pixel-rules\./);
+      assert.match(res.stdout, /Installed 25 files into \.agents\/pixel-rules\./);
       assert.match(res.stdout, /reference \.agents\/pixel-rules\/index\.md in your agent instructions\./);
       assert.equal(existsSync(path.join(repoRoot, '.agents')), false);
 
@@ -219,7 +220,7 @@ describe('pixel-rules cli', () => {
 
       const fresh = run([], cwd);
       assertOk(fresh);
-      assert.match(fresh.stdout, /up to date \(24 files unchanged\)/);
+      assert.match(fresh.stdout, /up to date \(25 files unchanged\)/);
     } finally {
       await rm(cwd, { recursive: true, force: true });
     }
@@ -230,7 +231,7 @@ describe('pixel-rules cli', () => {
     try {
       const res = run(['--dry-run'], cwd);
       assertOk(res);
-      assert.match(res.stdout, /Dry run: would write 24 files to \.agents\/pixel-rules\./);
+      assert.match(res.stdout, /Dry run: would write 25 files to \.agents\/pixel-rules\./);
       assert.match(res.stdout, /No files were written\./);
       assert.equal(existsSync(path.join(cwd, '.agents')), false);
 
@@ -252,13 +253,13 @@ describe('pixel-rules cli', () => {
     try {
       const spaced = run(['--dir', 'design-rules'], cwd);
       assertOk(spaced);
-      assert.match(spaced.stdout, /Installed 24 files into design-rules\./);
+      assert.match(spaced.stdout, /Installed 25 files into design-rules\./);
       assert.equal(existsSync(path.join(cwd, '.agents')), false);
       assert.deepEqual(await walkFiles(path.join(cwd, 'design-rules')), EXPECTED_RULES);
 
       const equals = run(['--dir=nested/rules'], cwd);
       assertOk(equals);
-      assert.match(equals.stdout, /Installed 24 files into nested\/rules\./);
+      assert.match(equals.stdout, /Installed 25 files into nested\/rules\./);
       assert.equal(
         await sha256(path.join(cwd, 'nested', 'rules', 'index.md')),
         await sha256(path.join(rulesDir, 'index.md')),
@@ -282,7 +283,7 @@ describe('pixel-rules cli', () => {
     }
   });
 
-  test('npm pack ships bin and all 24 rule files, and npx installs from the tarball', async () => {
+  test('npm pack ships bin and all 25 rule files, and npx installs from the tarball', async () => {
     const packDir = await tempCwd();
     const appDir = await tempCwd();
     try {
@@ -316,7 +317,7 @@ describe('pixel-rules cli', () => {
         0,
         `exit ${exec.status}\nstdout:\n${exec.stdout}\nstderr:\n${exec.stderr}`,
       );
-      assert.match(exec.stdout, /Installed 24 files into \.agents\/pixel-rules\./);
+      assert.match(exec.stdout, /Installed 25 files into \.agents\/pixel-rules\./);
       const installed = await walkFiles(path.join(appDir, '.agents', 'pixel-rules'));
       assert.deepEqual(installed, EXPECTED_RULES);
       assert.equal(
