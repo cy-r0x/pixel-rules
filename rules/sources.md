@@ -29,6 +29,25 @@ All URLs below were fetched or checked during research (Dec 2026). Content was s
 | https://dribbble.com/tags/glassmorphism | Glassmorphism shots (~11.8k): mobile apps, dashboards |
 | https://dribbble.com/tags/ecommerce-website-design | E-commerce web shots (~2.1k): beauty, fashion, outerwear, product animation |
 
+## Dribbble: auth, settings, articles, RTL (surfaced by search, Dec 2026; patterns taken from listing titles and descriptions)
+| URL | Used for |
+|---|---|
+| https://dribbble.com/tags/login-page | Login page shots (~6.2k): split-screen, centered card |
+| https://dribbble.com/tags/sign_up_page | Sign-up page shots (~1.9k) |
+| https://dribbble.com/tags/onboarding | Onboarding shots (26k+) |
+| https://dribbble.com/stories/2021/03/09/user-onboarding-design-tips | Onboarding 101: short flow, value early, real content, permission priming, progress, skip, closing CTA |
+| https://dribbble.com/shots/2251676-Onboarding-Checklist | Checklist with skippable tasks; don't block on teammate invites |
+| https://dribbble.com/shots/13963533-Onboarding-Checklist | Gusto checklist: must-have plus user-added items, progress |
+| https://dribbble.com/tags/settings-page-ui | Settings page shots |
+| https://dribbble.com/shots/16586392-Profile-settings-page-Untitled-UI | Settings navigation variants (sidebar, tabs, vertical tabs) |
+| https://dribbble.com/tags/profile-settings | Profile settings: account, security, team, billing sections |
+| https://dribbble.com/tags/article_page | Article page shots (500+) |
+| https://dribbble.com/shots/1219403-Lens-Blog-Article-Page | Typography-first article layout |
+| https://dribbble.com/shots/16230059-Blog-Page-Design | Monochrome palette, refined type, atmospheric media |
+| https://dribbble.com/tags/rtl | RTL web and app shots |
+| https://dribbble.com/tags/arabic-web | Arabic web shots |
+| https://dribbble.com/shots/18884480-Mobile-App-Design-for-Right-to-Left-Languages-Arabic-Language | RTL mirroring rules, what not to flip, Arabic fonts |
+
 ## Surfaced by Dribbble search (not read in full; optional follow-ups)
 - https://dribbble.com/tags/web-design-trends
 - https://dribbble.com/tags/hero-section

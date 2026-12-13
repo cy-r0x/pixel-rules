@@ -33,6 +33,10 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 | Dark mode / theming | `foundations/color-systems.md` · `foundations/elevation-and-borders.md` | `aesthetics/dark-dev-tool.md` |
 | Polish / review pass | `anti-patterns.md` · `foundations/motion-and-polish.md` | — |
 | Glass / blur effects | `foundations/elevation-and-borders.md` | `anti-patterns.md` |
+| Sign-in / sign-up / password reset / onboarding | `layouts/auth-and-onboarding.md` · `components/forms-and-inputs.md` · `components/buttons-and-actions.md` | `components/overlays-and-feedback.md` |
+| Settings / account / profile pages | `layouts/settings-and-profile.md` · `components/forms-and-inputs.md` · `layouts/dashboards-and-apps.md` | `components/tables-and-data.md` |
+| Blog post / article / docs page | `layouts/articles-and-prose.md` · `foundations/typography.md` · `aesthetics/editorial-minimal.md` | `components/cards-and-containers.md` |
+| Multilingual / RTL / locale formatting | `foundations/internationalization.md` · `foundations/typography.md` | `foundations/spacing-and-grid.md` |
 | Starting work in a project / structural change | `workflow/project-memory.md` | — |
 
 ## Workflow for agents
@@ -45,9 +49,9 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 ## Directory map
 | Path | Contents |
 |---|---|
-| `foundations/` | `color-systems` · `typography` · `spacing-and-grid` · `elevation-and-borders` · `motion-and-polish` |
+| `foundations/` | `color-systems` · `typography` · `spacing-and-grid` · `elevation-and-borders` · `motion-and-polish` · `internationalization` |
 | `aesthetics/` | `clean-saas` · `dark-dev-tool` · `editorial-minimal` · `bold-startup` · `ecommerce-luxury` · `bento-product` |
-| `layouts/` | `hero-sections` · `navigation-and-footers` · `landing-page-flow` · `dashboards-and-apps` · `pricing-and-conversion` |
+| `layouts/` | `hero-sections` · `navigation-and-footers` · `landing-page-flow` · `dashboards-and-apps` · `pricing-and-conversion` · `auth-and-onboarding` · `settings-and-profile` · `articles-and-prose` |
 | `components/` | `buttons-and-actions` · `cards-and-containers` · `forms-and-inputs` · `tables-and-data` · `overlays-and-feedback` |
 | `workflow/` | `project-memory` |
 | `anti-patterns.md` | Generic-AI-UI mistakes and exact fixes |

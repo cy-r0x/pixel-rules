@@ -11,9 +11,9 @@ Start at `index.md`. It has the always-on rules, a routing table ("if you are bu
 | Path | What an agent loads it for |
 |---|---|
 | `index.md` | Routing table, workflow, default tokens |
-| `foundations/` | Color, type, spacing, elevation, motion |
+| `foundations/` | Color, type, spacing, elevation, motion, internationalization |
 | `aesthetics/` | One visual preset per file (SaaS, dev tool, editorial, startup, commerce, bento) |
-| `layouts/` | Heroes, navigation, landing flow, dashboards, pricing |
+| `layouts/` | Heroes, navigation, landing flow, dashboards, pricing, auth and onboarding, settings, articles |
 | `components/` | Buttons, cards, forms, tables, overlays |
 | `workflow/` | Agent process: keeping `.agents/memory/` current across sessions |
 | `anti-patterns.md` | Final review: generic AI-UI mistakes and the fix for each |
@@ -63,7 +63,7 @@ Re-runs are non-destructive. Files that already match are left untouched, missin
 A normal install prints how many files were written, the target path, and a reminder to point your agent at the index:
 
 ```text
-Installed 25 files into .agents/pixel-rules.
+Installed 29 files into .agents/pixel-rules.
 
 Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 ```
@@ -80,7 +80,8 @@ Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 │   ├── typography.md
 │   ├── spacing-and-grid.md
 │   ├── elevation-and-borders.md
-│   └── motion-and-polish.md
+│   ├── motion-and-polish.md
+│   └── internationalization.md
 ├── aesthetics/
 │   ├── clean-saas.md
 │   ├── dark-dev-tool.md
@@ -93,7 +94,10 @@ Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 │   ├── navigation-and-footers.md
 │   ├── landing-page-flow.md
 │   ├── dashboards-and-apps.md
-│   └── pricing-and-conversion.md
+│   ├── pricing-and-conversion.md
+│   ├── auth-and-onboarding.md
+│   ├── settings-and-profile.md
+│   └── articles-and-prose.md
 ├── components/
 │   ├── buttons-and-actions.md
 │   ├── cards-and-containers.md
