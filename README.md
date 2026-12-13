@@ -4,13 +4,13 @@ Design rules that make AI coding agents build better-looking, more usable fronte
 
 AI agents left alone tend to produce the same generic UI: purple gradients, emoji icons, invented stats, cramped spacing, missing loading and error states. pixel-rules gives them a short, specific rulebook to follow instead: one visual preset, real spacing and type scales, layout patterns for common pages, component specs, and a final checklist of mistakes to fix. See the [example](#example-with-and-without-pixel-rules) below for the difference on a real build.
 
-It works with any agent that can read files in your project: Claude Code, Cursor, Codex, Copilot and others. One command copies the rules into `.agents/pixel-rules/`, then you tell your agent to read them.
+It works with any agent that reads skills: Claude Code, Cursor, Codex, Copilot and others. One command installs the rulebook as the `pixel-rules` skill, and the agent loads it when a task involves UI.
 
-pixel-rules is public and free to use under the [MIT License](LICENSE). Installing it needs only Node.js 18 or newer: no account, no token, no build step and no runtime dependency.
+pixel-rules is public and free to use under the [MIT License](LICENSE). Installing it needs Node.js (for `npx`): no account, no token, and no build step.
 
 ## Knowledge base
 
-Start at `index.md`. It has the always-on rules, a routing table ("if you are building X, read these files"), and the default tokens. Presets do not mix: pick one aesthetic and keep its spacing, radius, and hierarchy even when you swap brand colors.
+The rulebook is [`skills/pixel-rules/`](skills/pixel-rules/). Start at `index.md`. It has the always-on rules, a routing table ("if you are building X, read these files"), and the default tokens. Presets do not mix: pick one aesthetic and keep its spacing, radius, and hierarchy even when you swap brand colors.
 
 | Path | What an agent loads it for |
 |---|---|
@@ -78,77 +78,34 @@ Both versions are usable sites. The version without pixel-rules is the familiar 
 
 ## Install
 
-Run this in the root of your project:
-
-```bash
-npx github:cy-r0x/pixel-rules
-```
-
-It installs straight from the public GitHub repository. Once the package is published to npm, this shorter command will work too:
-
-```bash
-npx pixel-rules
-```
-
-Both run the same installer in the current working directory. Other files under `.agents/` are left alone, except in React and Next.js projects (see below).
-
-### As an agent skill
-
-pixel-rules is also a skill for Vercel's [`skills` CLI](https://github.com/vercel-labs/skills), which installs into the skill folder of each agent it finds (Claude Code, Cursor, Codex, Copilot and others):
+In the project where you want the skill:
 
 ```bash
 npx skills add cy-r0x/pixel-rules
 ```
 
-Add `-g` to install it for your user instead of one project. As a skill, the agent loads pixel-rules on its own when a task involves UI, so you don't need to edit your agent instructions. This route installs only pixel-rules; the Vercel React skills below come only with the `npx github:cy-r0x/pixel-rules` installer.
+Install it for every project on your machine:
 
-### React and Next.js projects
-
-If the `package.json` in the current directory depends on `next` or `react`, the installer also adds four agent skills from Vercel ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT):
-
-| Skill | What it adds |
-|---|---|
-| `vercel-react-best-practices` | React and Next.js performance rules from Vercel Engineering |
-| `vercel-composition-patterns` | Component composition patterns that avoid boolean-prop sprawl |
-| `web-design-guidelines` | UI review against Vercel's Web Interface Guidelines |
-| `vercel-react-view-transitions` | Page and element transitions with React's View Transition API |
-
-It runs Vercel's `skills` CLI for you: `npx skills add vercel-labs/agent-skills --skill <missing skills> -y`. That CLI downloads the skills, writes them to `.agents/skills/`, links them for the agents it finds in the project (for example `.claude/skills/`), and records them in `skills-lock.json`. Skills already in `.agents/skills/` or `.claude/skills/` are skipped, so re-runs don't reinstall them. If the step fails, the rules stay installed and the command to run yourself is printed.
-
-Pass `--no-react-skills` to skip this step.
-
-## CLI
-
-```text
-pixel-rules [options]
+```bash
+npx skills add cy-r0x/pixel-rules -g
 ```
 
-| Flag | Behavior |
-|---|---|
-| `--dir <path>` | Install into `<path>` instead of `.agents/pixel-rules` |
-| `--force` | Overwrite bundled files that differ from the copy on disk |
-| `--dry-run` | Print what would change and write nothing; in React projects, prints the skills command it would run |
-| `--no-react-skills` | Don't install Vercel's React skills in React and Next.js projects |
-| `--list` | Print each bundled rule path and exit |
-| `--version` | Print the package version and exit |
-| `--help` | Show usage, including re-run behavior |
+The [skills CLI](https://github.com/vercel-labs/skills) discovers `skills/pixel-rules/SKILL.md` and installs that folder for the agents it finds. A project install lands in `.agents/skills/pixel-rules/` and is linked for those agents (for example `.claude/skills/`). `-g` installs it for your user instead of one project. Paths inside the skill (`index.md`, `aesthetics/`, `anti-patterns.md`, and the rest) are relative to the skill folder, so they resolve in either place.
 
-Re-runs are non-destructive. Files that already match are left untouched, missing files are added, and files you edited are kept. `--force` replaces those edited files with the bundled copies. Extra files you added inside the target directory are never deleted, and nothing else in `.agents/` is modified apart from the Vercel skills in React and Next.js projects.
+### React and Next.js
 
-A normal install prints how many files were written, the target path, and a reminder to point your agent at the index:
+pixel-rules does not install other skills. React and Next.js projects can add Vercel's companion skills ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT) directly:
 
-```text
-Installed 31 files into .agents/pixel-rules.
-
-Tip: reference .agents/pixel-rules/index.md in your agent instructions.
+```bash
+npx skills add vercel-labs/agent-skills
 ```
 
-## Installed layout
+## Layout
 
 ```text
-.agents/pixel-rules/
-├── index.md
+skills/pixel-rules/
 ├── SKILL.md
+├── index.md
 ├── anti-patterns.md
 ├── sources.md
 ├── foundations/
@@ -187,19 +144,11 @@ Tip: reference .agents/pixel-rules/index.md in your agent instructions.
 
 ## Tell an agent to use it
 
-Add something like this to the project's agent instructions (`AGENTS.md`, a Cursor rule, or the system prompt):
+Agents that support skills load `SKILL.md` when a task involves UI. You can also add a line to the project's agent instructions (`AGENTS.md`, a Cursor rule, or the system prompt):
 
 ```text
-Before writing or reviewing UI, read .agents/pixel-rules/index.md and follow its routing table. Load only the 2–3 files it names for this task. Keep a single preset. Before you finish, check the result against .agents/pixel-rules/anti-patterns.md.
+Before writing or reviewing UI, follow the pixel-rules skill. Read its index.md and follow the routing table. Load only the 2–3 files it names for this task. Keep a single preset. Before you finish, check the result against anti-patterns.md.
 ```
-
-## Development
-
-```bash
-npm test
-```
-
-`npm test` runs `node --test`. The suite covers the installer flags, re-run behavior, and the packed tarball.
 
 ## License
 
