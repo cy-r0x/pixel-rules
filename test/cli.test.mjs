@@ -76,6 +76,14 @@ async function sha256(file) {
   return createHash('sha256').update(buf).digest('hex');
 }
 
+async function snapshotTree(dir) {
+  if (!existsSync(dir)) return null;
+  const files = await walkFiles(dir);
+  const hashes = {};
+  for (const rel of files) hashes[rel] = await sha256(path.join(dir, rel));
+  return hashes;
+}
+
 describe('pixel-rules cli', () => {
   test('package.json exposes the npx bin with no runtime dependencies', async () => {
     const pkg = JSON.parse(await readFile(path.join(repoRoot, 'package.json'), 'utf8'));
@@ -159,12 +167,14 @@ describe('pixel-rules cli', () => {
       const nested = path.join(siblingDir, 'nested.md');
       await writeFile(nested, 'still here');
       const before = await stat(sibling);
+      const repoAgents = path.join(repoRoot, '.agents');
+      const repoBefore = await snapshotTree(repoAgents);
 
       const res = run([], cwd);
       assertOk(res);
       assert.match(res.stdout, /Installed 25 files into \.agents\/pixel-rules\./);
       assert.match(res.stdout, /reference \.agents\/pixel-rules\/index\.md in your agent instructions\./);
-      assert.equal(existsSync(path.join(repoRoot, '.agents')), false);
+      assert.deepEqual(await snapshotTree(repoAgents), repoBefore);
 
       const installed = await walkFiles(path.join(cwd, '.agents', 'pixel-rules'));
       assert.deepEqual(installed, EXPECTED_RULES);
@@ -306,6 +316,7 @@ describe('pixel-rules cli', () => {
         assert.ok(names.has(`package/rules/${rel}`), `missing package/rules/${rel}`);
       }
       assert.equal([...names].some((name) => name.includes('/test/')), false);
+      assert.equal([...names].some((name) => name.includes('/.agents/')), false);
 
       const exec = spawnSync(
         'npx',
