@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,11 +45,53 @@ const EXPECTED_RULES = [
   'workflow/project-memory.md',
 ].sort((a, b) => a.localeCompare(b, 'en'));
 
-function run(args, cwd) {
+function run(args, cwd, env = {}) {
   return spawnSync(process.execPath, [cli, ...args], {
     cwd,
     encoding: 'utf8',
+    env: { ...process.env, ...env },
   });
+}
+
+// Fake npx on PATH: records its arguments instead of downloading anything.
+async function fakeNpx(dir, exitCode = 0) {
+  const binDir = path.join(dir, 'fake-bin');
+  await mkdir(binDir, { recursive: true });
+  const log = path.join(dir, 'npx-args.txt');
+  const script = path.join(binDir, 'npx');
+  await writeFile(script, `#!/bin/sh\necho "$@" > "${log}"\nexit ${exitCode}\n`);
+  await chmod(script, 0o755);
+  return { env: { PATH: `${binDir}${path.delimiter}${process.env.PATH}` }, log };
+}
+
+async function writePkg(cwd, pkg) {
+  await writeFile(path.join(cwd, 'package.json'), typeof pkg === 'string' ? pkg : JSON.stringify(pkg));
+}
+
+async function writeSkill(cwd, dir, name) {
+  const skillDir = path.join(cwd, dir, 'skills', name);
+  await mkdir(skillDir, { recursive: true });
+  await writeFile(path.join(skillDir, 'SKILL.md'), '# skill\n');
+}
+
+const VERCEL_SKILLS = [
+  'vercel-react-best-practices',
+  'vercel-composition-patterns',
+  'web-design-guidelines',
+  'vercel-react-view-transitions',
+];
+
+// Runs fn(cwd, npx) with a project dir and a fake npx kept outside it.
+async function withReactProject(pkg, exitCode, fn) {
+  const cwd = await tempCwd();
+  const tools = await tempCwd();
+  try {
+    if (pkg !== null) await writePkg(cwd, pkg);
+    await fn(cwd, await fakeNpx(tools, exitCode));
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+    await rm(tools, { recursive: true, force: true });
+  }
 }
 
 function assertOk(res) {
@@ -126,6 +168,7 @@ describe('pixel-rules cli', () => {
     assert.match(res.stdout, /--force/);
     assert.match(res.stdout, /--dry-run/);
     assert.match(res.stdout, /--list/);
+    assert.match(res.stdout, /--no-react-skills/);
     assert.match(res.stdout, /--version/);
     assert.match(res.stdout, /\.agents\/pixel-rules/);
     assert.match(res.stdout, /files you edited are kept/i);
@@ -344,5 +387,92 @@ describe('pixel-rules cli', () => {
       await rm(packDir, { recursive: true, force: true });
       await rm(appDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('pixel-rules react skills', { skip: process.platform === 'win32' }, () => {
+  test('React project installs all four Vercel skills', async () => {
+    await withReactProject({ dependencies: { react: '^19.0.0' } }, 0, async (cwd, npx) => {
+      const res = run([], cwd, npx.env);
+      assertOk(res);
+      assert.match(res.stdout, /React project detected\. Installing Vercel React skills/);
+      assert.equal(
+        (await readFile(npx.log, 'utf8')).trim(),
+        `--yes skills add vercel-labs/agent-skills --skill ${VERCEL_SKILLS.join(' ')} -y`,
+      );
+    });
+  });
+
+  test('Next.js project is detected', async () => {
+    await withReactProject({ dependencies: { next: '15.0.0', react: '19.0.0' } }, 0, async (cwd, npx) => {
+      const res = run([], cwd, npx.env);
+      assertOk(res);
+      assert.match(res.stdout, /Next\.js project detected/);
+      assert.equal(existsSync(npx.log), true);
+    });
+  });
+
+  test('partly installed skills are skipped', async () => {
+    await withReactProject({ dependencies: { react: '^19.0.0' } }, 0, async (cwd, npx) => {
+      await writeSkill(cwd, '.agents', 'vercel-react-best-practices');
+      await writeSkill(cwd, '.claude', 'web-design-guidelines');
+      assertOk(run([], cwd, npx.env));
+      const args = (await readFile(npx.log, 'utf8')).trim();
+      assert.ok(
+        args.endsWith('--skill vercel-composition-patterns vercel-react-view-transitions -y'),
+        args,
+      );
+    });
+  });
+
+  test('all four installed: npx is not called', async () => {
+    await withReactProject({ dependencies: { react: '^19.0.0' } }, 0, async (cwd, npx) => {
+      for (const name of VERCEL_SKILLS) await writeSkill(cwd, '.agents', name);
+      const res = run([], cwd, npx.env);
+      assertOk(res);
+      assert.equal(existsSync(npx.log), false);
+      assert.match(res.stdout, /Vercel React skills already installed/);
+    });
+  });
+
+  test('--no-react-skills skips the step', async () => {
+    await withReactProject({ dependencies: { react: '^19.0.0' } }, 0, async (cwd, npx) => {
+      const res = run(['--no-react-skills'], cwd, npx.env);
+      assertOk(res);
+      assert.equal(existsSync(npx.log), false);
+      assert.doesNotMatch(res.stdout, /Vercel React skills/);
+    });
+  });
+
+  test('--dry-run prints the command and does not call npx', async () => {
+    await withReactProject({ dependencies: { react: '^19.0.0' } }, 0, async (cwd, npx) => {
+      const res = run(['--dry-run'], cwd, npx.env);
+      assertOk(res);
+      assert.equal(existsSync(npx.log), false);
+      assert.match(
+        res.stdout,
+        /Would run: npx skills add vercel-labs\/agent-skills --skill vercel-react-best-practices/,
+      );
+    });
+  });
+
+  test('non-React and invalid package.json do not call npx', async () => {
+    await withReactProject({ dependencies: { vue: '^3.0.0' } }, 0, async (cwd, npx) => {
+      assertOk(run([], cwd, npx.env));
+      assert.equal(existsSync(npx.log), false);
+    });
+    await withReactProject('{ not json', 0, async (cwd, npx) => {
+      assertOk(run([], cwd, npx.env));
+      assert.equal(existsSync(npx.log), false);
+    });
+  });
+
+  test('a failing npx warns but the rules install still succeeds', async () => {
+    await withReactProject({ dependencies: { react: '^19.0.0' } }, 1, async (cwd, npx) => {
+      const res = run([], cwd, npx.env);
+      assertOk(res);
+      assert.match(res.stderr, /could not install Vercel React skills/);
+      assert.equal(existsSync(path.join(cwd, '.agents', 'pixel-rules', 'index.md')), true);
+    });
   });
 });

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +9,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_DIR = path.join(ROOT, 'rules');
 const DEFAULT_TARGET = path.join('.agents', 'pixel-rules');
+const VERCEL_SKILLS_REPO = 'vercel-labs/agent-skills';
+const VERCEL_REACT_SKILLS = [
+  'vercel-react-best-practices',
+  'vercel-composition-patterns',
+  'web-design-guidelines',
+  'vercel-react-view-transitions',
+];
+const PROJECT_SKILL_DIRS = [path.join('.agents', 'skills'), path.join('.claude', 'skills')];
 
 const HELP = `pixel-rules — install the frontend design knowledge base for AI agents
 
@@ -14,23 +24,32 @@ Usage:
   pixel-rules [options]
 
 Options:
-  --dir <path>   Copy rules into <path> instead of .agents/pixel-rules
-  --force        Overwrite bundled files that differ from your copy
-  --dry-run      Print the install plan without writing files
-  --list         List bundled rule files and exit
-  --version      Print the package version and exit
-  --help         Show this help and exit
+  --dir <path>       Copy rules into <path> instead of .agents/pixel-rules
+  --force            Overwrite bundled files that differ from your copy
+  --dry-run          Print the install plan without writing files
+  --no-react-skills  Skip Vercel's React skills in React/Next.js projects
+  --list             List bundled rule files and exit
+  --version          Print the package version and exit
+  --help             Show this help and exit
 
 Default:
   Copies every bundled Markdown file into .agents/pixel-rules/ in the
   current working directory. Creates .agents/ when it is missing. Does
-  not modify any other file under .agents/.
+  not modify any other file under .agents/, except the skills below.
 
 Re-runs:
   Safe to run again. Files that already match are left untouched, missing
   files are added, and files you edited are kept. Pass --force to replace
   those edited files with the bundled copies. Files you added that are not
   part of the bundle are never deleted.
+
+React and Next.js:
+  When package.json in the current directory depends on next or react,
+  also installs Vercel's agent skills (vercel-react-best-practices,
+  vercel-composition-patterns, web-design-guidelines,
+  vercel-react-view-transitions) by running
+  npx skills add vercel-labs/agent-skills --skill <missing...> -y
+  Skills already in .agents/skills/ or .claude/skills/ are skipped.
 
 Examples:
   npx github:cy-r0x/pixel-rules
@@ -44,6 +63,7 @@ function parseArgs(argv) {
     dir: null,
     force: false,
     dryRun: false,
+    reactSkills: true,
     list: false,
     version: false,
     help: false,
@@ -60,6 +80,8 @@ function parseArgs(argv) {
       opts.force = true;
     } else if (arg === '--dry-run') {
       opts.dryRun = true;
+    } else if (arg === '--no-react-skills') {
+      opts.reactSkills = false;
     } else if (arg === '--list') {
       opts.list = true;
     } else if (arg === '--dir' || arg.startsWith('--dir=')) {
@@ -220,6 +242,54 @@ async function writePlan(plan, target) {
   }
 }
 
+async function detectReactProject(cwd) {
+  let pkg;
+  try {
+    pkg = JSON.parse(await readFile(path.join(cwd, 'package.json'), 'utf8'));
+  } catch {
+    return null; // no package.json or invalid JSON: not a React project
+  }
+  const deps = { ...pkg.peerDependencies, ...pkg.devDependencies, ...pkg.dependencies };
+  if ('next' in deps) return 'Next.js';
+  if ('react' in deps) return 'React';
+  return null;
+}
+
+function missingReactSkills(cwd) {
+  return VERCEL_REACT_SKILLS.filter(
+    (name) => !PROJECT_SKILL_DIRS.some((dir) => existsSync(path.join(cwd, dir, name, 'SKILL.md'))),
+  );
+}
+
+async function installReactSkills(opts) {
+  if (!opts.reactSkills) return;
+  const cwd = process.cwd();
+  const framework = await detectReactProject(cwd);
+  if (!framework) return;
+
+  const missing = missingReactSkills(cwd);
+  if (missing.length === 0) {
+    console.log(`\n${framework} project: Vercel React skills already installed.`);
+    return;
+  }
+
+  const command = `npx skills add ${VERCEL_SKILLS_REPO} --skill ${missing.join(' ')} -y`;
+  if (opts.dryRun) {
+    console.log(`\n${framework} project detected. Would run: ${command}`);
+    return;
+  }
+
+  console.log(`\n${framework} project detected. Installing Vercel React skills: ${missing.join(', ')}`);
+  const res = spawnSync(
+    'npx',
+    ['--yes', 'skills', 'add', VERCEL_SKILLS_REPO, '--skill', ...missing, '-y'],
+    { cwd, stdio: 'inherit', shell: process.platform === 'win32' },
+  );
+  if (res.error || res.status !== 0) {
+    console.error(`pixel-rules: could not install Vercel React skills. Run it yourself:\n  ${command}`);
+  }
+}
+
 async function install(opts) {
   let files;
   try {
@@ -243,6 +313,7 @@ async function install(opts) {
   const plan = await planInstall(files, target, opts.force);
   if (!opts.dryRun) await writePlan(plan, target);
   report(target, plan, { dryRun: opts.dryRun, existed: kind === 'dir' });
+  await installReactSkills(opts);
 }
 
 async function main() {

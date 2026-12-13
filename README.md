@@ -90,7 +90,22 @@ It installs straight from the public GitHub repository. Once the package is publ
 npx pixel-rules
 ```
 
-Both run the same installer in the current working directory. Other files under `.agents/` are left alone.
+Both run the same installer in the current working directory. Other files under `.agents/` are left alone, except in React and Next.js projects (see below).
+
+### React and Next.js projects
+
+If the `package.json` in the current directory depends on `next` or `react`, the installer also adds four agent skills from Vercel ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT):
+
+| Skill | What it adds |
+|---|---|
+| `vercel-react-best-practices` | React and Next.js performance rules from Vercel Engineering |
+| `vercel-composition-patterns` | Component composition patterns that avoid boolean-prop sprawl |
+| `web-design-guidelines` | UI review against Vercel's Web Interface Guidelines |
+| `vercel-react-view-transitions` | Page and element transitions with React's View Transition API |
+
+It runs Vercel's `skills` CLI for you: `npx skills add vercel-labs/agent-skills --skill <missing skills> -y`. That CLI downloads the skills, writes them to `.agents/skills/`, links them for the agents it finds in the project (for example `.claude/skills/`), and records them in `skills-lock.json`. Skills already in `.agents/skills/` or `.claude/skills/` are skipped, so re-runs don't reinstall them. If the step fails, the rules stay installed and the command to run yourself is printed.
+
+Pass `--no-react-skills` to skip this step.
 
 ## CLI
 
@@ -102,12 +117,13 @@ pixel-rules [options]
 |---|---|
 | `--dir <path>` | Install into `<path>` instead of `.agents/pixel-rules` |
 | `--force` | Overwrite bundled files that differ from the copy on disk |
-| `--dry-run` | Print what would change and write nothing |
+| `--dry-run` | Print what would change and write nothing; in React projects, prints the skills command it would run |
+| `--no-react-skills` | Don't install Vercel's React skills in React and Next.js projects |
 | `--list` | Print each bundled rule path and exit |
 | `--version` | Print the package version and exit |
 | `--help` | Show usage, including re-run behavior |
 
-Re-runs are non-destructive. Files that already match are left untouched, missing files are added, and files you edited are kept. `--force` replaces those edited files with the bundled copies. Extra files you added inside the target directory are never deleted, and nothing else in `.agents/` is modified.
+Re-runs are non-destructive. Files that already match are left untouched, missing files are added, and files you edited are kept. `--force` replaces those edited files with the bundled copies. Extra files you added inside the target directory are never deleted, and nothing else in `.agents/` is modified apart from the Vercel skills in React and Next.js projects.
 
 A normal install prints how many files were written, the target path, and a reminder to point your agent at the index:
 
