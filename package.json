@@ -13,6 +13,7 @@
     "type": "git",
     "url": "git+https://github.com/cy-r0x/pixel-rules.git"
   },
+  "license": "MIT",
   "type": "module",
   "bin": {
     "pixel-rules": "./bin/cli.mjs"

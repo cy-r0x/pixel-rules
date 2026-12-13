@@ -34,7 +34,6 @@ Re-runs:
 
 Examples:
   npx github:cy-r0x/pixel-rules
-  npx git+ssh://git@github.com/cy-r0x/pixel-rules.git
   npx pixel-rules --dir ./design-rules
   npx pixel-rules --dry-run
   npx pixel-rules --force
