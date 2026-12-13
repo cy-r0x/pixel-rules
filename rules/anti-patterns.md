@@ -10,7 +10,7 @@ Load when: reviewing or finishing any UI; run this as a final pass before return
 | 3 | Everything glassmorphism (`bg-white/10 backdrop-blur` on flat bg) | Washed out, low contrast | Glass only over rich backdrops; 1–2 layers; solid fallback (`elevation-and-borders.md`) |
 | 4 | Every card has `shadow-2xl` + border + gradient + hover scale-110 | Heavy, noisy | One depth strategy: `border border-border shadow-sm`, hover `-translate-y-0.5 shadow-md` |
 | 5 | 3 identical icon-title-text cards repeated for every section | Monotone; no hierarchy | Vary the pattern: alternating rows, bento, stat strip, tabbed showcase |
-| 6 | Emoji as icons, mixed icon styles/strokes | Inconsistent | One icon set (Lucide/Heroicons), `size-5`, stroke 1.5–2px |
+| 6 | Emoji, Unicode symbols (`✓ ★ → •`) or ASCII art as icons; mixed icon styles/strokes | Render differently per OS and font; no size, color or a11y control | One icon pack (Lucide, Heroicons, Phosphor or Tabler) as SVG components, `size-5`, stroke 1.5–2px; decorative icons `aria-hidden="true"`, icon-only buttons get `aria-label` |
 | 7 | Pure `#000` on `#fff` + pure gray | Harsh/unstyled | Tinted neutrals (`#0F172A` / `#475569`) |
 
 ## Layout and spacing
@@ -43,7 +43,7 @@ Load when: reviewing or finishing any UI; run this as a final pass before return
 | 24 | `outline-none` with no replacement | `focus-visible:outline-2 outline-offset-2 outline-accent` |
 | 25 | Hover-only information | Visible by default; hover is enhancement |
 | 26 | `transition-all duration-500` with bounce | `transition-colors duration-150 ease-out`; transform/opacity only |
-| 27 | No loading, empty or error state | Skeletons, empty state with action, inline error with retry |
+| 27 | API call or data fetch without loading, empty, error and data states | Render all four: skeleton, empty state with action, inline error with retry, data (`components/overlays-and-feedback.md`) |
 | 28 | Color-only status (red/green dots) | Icon + text + color |
 | 29 | Placeholder as label | Visible `<label>` above input |
 | 30 | Modals for everything, "Are you sure?" Yes/No | Specific verbs; undo toasts for reversible actions |
@@ -58,6 +58,7 @@ Load when: reviewing or finishing any UI; run this as a final pass before return
 - Text on images without scrim: add `bg-gradient-to-t from-black/60`.
 - Hard-coded hex in components: use tokens.
 - 375px horizontal scroll: check `overflow-x` offenders (fixed widths, long words: `break-words`).
+- Local font files (`.woff2` in `public/`, hand-written `@font-face`, `@fontsource/*`): use `next/font/google` in Next.js, the Google Fonts CDN `<link>` elsewhere (`foundations/typography.md`).
 
 ## Final self-review (answer yes to all)
-1. Can a stranger say what this is in 5 seconds? 2. One obvious primary action per screen? 3. All text ≥ 4.5:1 (3:1 large)? 4. Spacing only from the 4/8 scale? 5. ≤ 2 font families, ≤ 3 radii, 1 accent? 6. Every interactive element has focus/hover/disabled? 7. Works at 375px and 1440px? 8. Reduced-motion respected? 9. No fake stats/logos/lorem? 10. Empty/loading/error handled?
+1. Can a stranger say what this is in 5 seconds? 2. One obvious primary action per screen? 3. All text ≥ 4.5:1 (3:1 large)? 4. Spacing only from the 4/8 scale? 5. ≤ 2 font families, ≤ 3 radii, 1 accent? 6. Every interactive element has focus/hover/disabled? 7. Works at 375px and 1440px? 8. Reduced-motion respected? 9. No fake stats/logos/lorem? 10. Every data fetch handles loading/empty/error/data? 11. Icons from one pack, no emoji or symbol icons? 12. Fonts via `next/font/google` or the Google Fonts CDN?

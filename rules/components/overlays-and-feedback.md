@@ -1,6 +1,6 @@
 # Overlays and Feedback
 
-Load when: modals, drawers, popovers, tooltips, toasts, skeletons, spinners, empty and error states.
+Load when: modals, drawers, popovers, tooltips, toasts, skeletons, spinners, empty and error states, data-fetching states.
 Pair with: `foundations/motion-and-polish.md`, `components/buttons-and-actions.md`.
 Dribbble trends cite progress indicators and microinteractions as signals that the system received input; implement feedback for every action.
 
@@ -46,6 +46,26 @@ Dribbble trends cite progress indicators and microinteractions as signals that t
 - Position bottom-right desktop, top/bottom-center mobile; `w-[360px] max-w-[calc(100vw-2rem)]`; stack ≤3.
 - Auto-dismiss 4–6s (errors persist or 8s+), pause on hover, `role="status"` (`alert` for errors), include Undo for reversible actions, close button.
 - Icon + title + optional one-line description. Don't use toasts for critical information.
+
+## Data-fetching states
+Every component that calls an API or fetches data renders all four states. A fetch with only a data branch is unfinished.
+| State | When | Render |
+|---|---|---|
+| Loading | First request in flight (> 300ms) | Skeleton matching the final layout (see Loading) |
+| Error | Request failed | Inline error with plain-language cause and Retry; keep user input |
+| Empty | Request succeeded, zero items | Empty state with headline and primary action (see Empty and error states) |
+| Data | Request succeeded with items | The content |
+
+~~~tsx
+if (isLoading) return <ListSkeleton rows={6} />;
+if (error) return <InlineError message="Couldn't load invoices." onRetry={refetch} />;
+if (!data?.length) return <EmptyState title="No invoices yet" action={<Button>Create invoice</Button>} />;
+return <InvoiceList items={data} />;
+~~~
+- Check error before empty: a failed request is not an empty list.
+- Refetch or pagination keeps the current data visible with a small inline indicator; don't swap back to the skeleton.
+- Keep the container the same size across states to avoid layout shift.
+- Filtered or searched to zero results uses the "No results" pattern, not the first-use empty state.
 
 ## Loading
 | Situation | Pattern |

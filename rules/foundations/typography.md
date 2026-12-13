@@ -49,8 +49,51 @@ These pairings are curated recommendations matching the visual styles seen under
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 ~~~
-Classes: `font-sans`, `font-display`, `font-mono`. Load only weights used (Next.js: `next/font/google` with `display: "swap"`, `variable` fonts preferred). Add `antialiased` to body.
+Classes: `font-sans`, `font-display`, `font-mono`. Add `antialiased` to body.
 Tailwind v3: put the same families in `theme.extend.fontFamily`.
+
+## Loading fonts (Google Fonts only)
+| Project | Load with |
+|---|---|
+| Next.js (App or Pages Router) | `next/font/google`: downloads at build, self-serves, no layout shift |
+| Anything else: React + Vite, Vue, Svelte, Astro, plain HTML | Google Fonts CDN `<link>` in the document `<head>` |
+
+Never: font files committed to the repo (`.woff2` in `public/`), hand-written `@font-face`, `@fontsource/*` packages, or CSS `@import` of the font URL (blocks rendering).
+
+### Next.js
+~~~tsx
+// app/layout.tsx
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700"], display: "swap", variable: "--font-jakarta" });
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+      <body className="font-sans antialiased">{children}</body>
+    </html>
+  );
+}
+~~~
+~~~css
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-sans);
+}
+~~~
+Use `@theme inline` because the value references a variable set by `next/font`.
+
+### Every other stack
+~~~html
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+~~~
+- Put it first in `<head>` (`index.html` for Vite).
+- Request only the weights you use: variable range `wght@400..700` or a list `wght@600;700`.
+- Always `display=swap`.
+- Family names in `@theme` match the Google Fonts names exactly (the Setup block above already does).
 
 ## Do / Don't
 | Do | Don't |

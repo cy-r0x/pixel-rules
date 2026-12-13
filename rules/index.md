@@ -12,7 +12,10 @@ Purpose: modular rules so an agent can design good-looking, usable frontends by 
 7. **Every interactive element** has hover, focus-visible, active, disabled (+ loading when async).
 8. **Mobile-first**: design at 375px, tap targets ≥ 44px, no hover-only info.
 9. **Real content**: subject-verb-object headlines, no lorem, no invented stats/logos.
-10. **Finish with** `anti-patterns.md` final self-review.
+10. **Icons from one icon pack** (Lucide, Heroicons, Phosphor or Tabler) as SVG components. Never emoji, Unicode symbols (`✓ ★ → •`) or ASCII art as icons.
+11. **Fonts from Google Fonts**: Next.js → `next/font/google`; any other stack → Google Fonts CDN `<link>` with `preconnect` and `display=swap`. Never local font files (`foundations/typography.md`).
+12. **Every API call or data fetch renders four states**: loading, empty, error, data (`components/overlays-and-feedback.md`).
+13. **Finish with** `anti-patterns.md` final self-review.
 
 ## Routing table: "If you are building X, read these first"
 | Building | Read first (2–3 files) | Then if needed |

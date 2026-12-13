@@ -35,7 +35,7 @@ Bricolage Grotesque 800 (or Space Grotesk 700) for headings, DM Sans 400/500 bod
 ## Signature moves
 - Hero: huge headline + one sticker badge ("New!") + big chunky CTA + app mockup breaking out of its container.
 - Buttons: `h-12 rounded-xl border-2 border-[#111] bg-[#FF4D2E] px-6 font-bold text-[#111] shadow-[4px_4px_0_#111]`.
-- Playful illustrations or emoji-like icons (stroke 2px, same ink color); no generic 3D blobs.
+- Playful illustrations and icons from one icon pack (Phosphor `fill`/`duotone` or Lucide at stroke 2px), same ink color; no emoji, no generic 3D blobs.
 - Scroll marquee, counters, stacked "sticky" cards, hover wiggle (≤3°, 150ms).
 - Copy voice: short, human, concrete ("Split bills without the awkward text"), not buzzwords.
 
